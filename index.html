@@ -168,7 +168,7 @@ load();
   document.querySelectorAll("[data-col-filter]").forEach(el=>el.value="");
   currentView="records"; $("wiresView").hidden=true; $("wiresView").style.display="none";
   $("wireSubnav").hidden=true; $("wireSubnav").style.display="none";
-  stats.hidden=true; stats.style.display="none"; $("overviewTabs").hidden=true; $("viewTitle").hidden=false;
+  stats.hidden=true; stats.style.display="none"; $("overviewTabs").hidden=false; $("overviewTabs").style.display="flex"; $("overviewTabs").setAttribute("aria-hidden","false"); $("viewTitle").hidden=false;
   $("viewTitle").textContent=kind==="Masterlist"?"MASTERLIST":"PLANOS DE AÇÃO";
   document.querySelector(".panel").hidden=false; document.querySelector(".panel").style.display=""; $("mainFooter").hidden=false;
   document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view==="records")); draw();
