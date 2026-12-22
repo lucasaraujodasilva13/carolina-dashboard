@@ -160,9 +160,14 @@ load();
   $("overviewTabs").hidden=true; $("viewTitle").hidden=true;
   document.querySelector(".panel").hidden=true; $("mainFooter").hidden=true;
   stats.hidden=false; stats.style.display="grid"; stats.className="stats overview-dash-grid";
-  stats.innerHTML='<button type="button" class="overview-dash-card" data-open-list="Masterlist"><span>◈</span><b>MASTERLIST</b><small>Abrir lista de registros da Masterlist</small><em>ACESSAR LISTA →</em></button>'+
-   '<button type="button" class="overview-dash-card" data-open-list="Plano de ação"><span>▤</span><b>PLANOS DE AÇÃO</b><small>Abrir lista de planos de ação</small><em>ACESSAR LISTA →</em></button>'+
-   '<button type="button" class="overview-dash-card" data-open-list="wires"><span>⌁</span><b>CABOS</b><small>Abrir as listas de cabos e sobressalentes</small><em>ACESSAR LISTA →</em></button>';
+  const active=data.filter(isActiveStatus),master=active.filter(x=>x.recordType==="Masterlist"),plans=active.filter(x=>x.recordType!=="Masterlist"&&String(x.recordType||"").toLowerCase().includes("plano"));
+  const alertMarkup=c=>'<div class="overview-alerts"><span class="stat-due-red">'+c.red+' alertas vermelhos</span><span class="stat-due-yellow">'+c.yellow+' alertas amarelos</span></div>';
+  const wireAlertCounts=tab=>{let red=0,yellow=0,today=new Date();today.setHours(0,0,0,0);(wireData[tab]||[]).forEach(x=>{if(!x.installed)return;const freq=tab==="crane"?5:Math.max(1,Math.min(5,Number(x.frequency)||5));const replacement=wireAdd(x.installed,freq);const replacementDate=new Date(replacement+"T12:00:00");let next=replacement; if(today<replacementDate){let year=1;for(let y=1;y<freq;y++){const anniversary=new Date(wireAdd(x.installed,y)+"T12:00:00");if(today>=anniversary)year=y+1;else break;}next=wireAdd(x.installed,Math.min(year,freq));}const due=new Date(next+"T00:00:00");const days=Math.round((due-today)/86400000);if(days<=wireRules.red)red++;else if(days<=wireRules.yellow)yellow++;});return {red,yellow}};
+  const craneAlerts=wireAlertCounts("crane"),otherAlerts=wireAlertCounts("other");
+  const alertGroup=(label,c)=>'<div class="overview-alert-group"><b>'+label+'</b>'+alertMarkup(c)+'</div>';
+  stats.innerHTML='<button type="button" class="overview-dash-card" data-open-list="Masterlist"><span>◈</span><b>MASTERLIST</b><small>Abrir lista de registros da Masterlist</small>'+alertMarkup(dueCounts(master))+'<em>ACESSAR LISTA →</em></button>'+
+   '<button type="button" class="overview-dash-card" data-open-list="Plano de ação"><span>▤</span><b>PLANOS DE AÇÃO</b><small>Abrir lista de planos de ação</small>'+alertMarkup(dueCounts(plans))+'<em>ACESSAR LISTA →</em></button>'+
+   '<button type="button" class="overview-dash-card overview-cables-card" data-open-list="wires"><span>⌁</span><b>CABOS</b><small>Alertas conforme os dias configurados em cada lista</small>'+alertGroup("CRANE WIRES – ALL",craneAlerts)+alertGroup("OTHER THAN CRANES",otherAlerts)+'<em>ACESSAR LISTA →</em></button>';
  }
  function openRecords(kind){
   selectedClassFilter=null; $("q").value=""; $("statusFilter").value=""; $("kind").value=kind;
