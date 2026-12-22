@@ -271,6 +271,8 @@ load();
  function bubble(t,who){const n=document.createElement("div");n.className="ai-message "+(who==="user"?"ai-user":"ai-assistant");n.textContent=t;chat.appendChild(n);chat.scrollTop=chat.scrollHeight;return n}
  function show(){currentView="ai";document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view==="ai"));$("stats").hidden=true;$("stats").style.display="none";$("overviewTabs").hidden=true;$("viewTitle").hidden=true;document.querySelector(".panel").hidden=true;$("mainFooter").hidden=true;$("wiresView").hidden=true;$("wireSubnav").hidden=true;ai.hidden=false;ai.style.display="block"}
  document.querySelector('.navbtn[data-view="ai"]').onclick=e=>{e.preventDefault();show()};
+document.querySelectorAll(".navbtn:not([data-view=ai])").forEach(b=>b.addEventListener("click",()=>{ai.hidden=true;ai.style.display="none"}));
+const priorSetView=setView;setView=function(v){ai.hidden=true;ai.style.display="none";priorSetView(v)};
  $("aiClear").onclick=()=>{chat.innerHTML="";pending=[];error.textContent="";bubble("Nova conversa. Descreva a pendência que deseja verificar.","assistant")};
  async function run(){const msg=prompt.value.trim();if(!msg)return;bubble(msg,"user");prompt.value="";error.textContent="";send.disabled=true;send.textContent="Analisando…";const wait=bubble("Consultando registros ativos e concluídos…","assistant");
  try{const r=await window.carolinaAIAnalyze(msg);wait.remove();bubble(r.reply||"Análise concluída.","assistant");const matches=Array.isArray(r.matches)?r.matches:[],props=Array.isArray(r.proposals)?r.proposals:[];
