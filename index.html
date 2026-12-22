@@ -251,7 +251,7 @@ load();
  stats.addEventListener("click",function(e){const b=e.target.closest("[data-open-list]");if(!b)return;const dest=b.dataset.openList;if(dest==="wires")openWires();else openRecords(dest);});
  stats.addEventListener("change",function(e){if(e.target.id!=="recordDueRed"&&e.target.id!=="recordDueYellow")return;const red=Math.max(0,Math.min(3650,Number($( "recordDueRed").value)||0)),yellow=Math.max(red,Math.min(3650,Number($("recordDueYellow").value)||0));DUE_RED_DAYS=red;DUE_YELLOW_DAYS=yellow;wireRules={...wireRules,recordRed:red,recordYellow:yellow};localStorage.setItem("carolina-wire-rules-v1",JSON.stringify(wireRules));if(window.carolinaSyncFlush)window.carolinaSyncFlush().catch(console.error);draw();});
  showOverview();
- window.carolinaApplyRemote=()=>{load();const w=JSON.parse(localStorage.getItem("carolina-wires-v2")||"{}");if(w&&w.crane&&w.other){wireData=w;wireStock=w.stock||wireStock;wireOtherStock=w.otherStock||wireOtherStock;}try{wireRules={...wireRules,...JSON.parse(localStorage.getItem("carolina-wire-rules-v1")||"{}")}}catch(e){}wireDraw();};
+ window.carolinaApplyRemote=()=>{load();const w=JSON.parse(localStorage.getItem("carolina-wires-v2")||"{}");if(w&&w.crane&&w.other){wireData=w;wireStock=w.stock||wireStock;wireOtherStock=w.otherStock||wireOtherStock;}try{wireRules={...wireRules,...JSON.parse(localStorage.getItem("carolina-wire-rules-v1")||"{}")}}catch(e){}DUE_RED_DAYS=Math.max(0,Number(wireRules.recordRed??2));DUE_YELLOW_DAYS=Math.max(DUE_RED_DAYS,Number(wireRules.recordYellow??4));wireDraw();};
  // Corrige os botões de edição/salvamento do estoque de cabos reserva.
  $("wireRows").addEventListener("click",e=>{
   const edit=e.target.closest("[data-stock-edit]");
