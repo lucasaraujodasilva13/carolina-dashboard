@@ -171,7 +171,7 @@ function collectAllCriticalOrders(){
  (wireOtherStock||[]).forEach(x=>add("CABOS · Sobressalentes",x.item||x.location||"Sobressalente","Other Wires · Sobressalentes",x));
  (safetyRecords||[]).filter(x=>x.group!=="Hydrost. Test").forEach(x=>add("Segurança e Salvatagem",x.name||"Equipamento",x.group||"Segurança e Salvatagem",{...x,fields:x.fields||[]}));
  const unique=new Map();
- found.forEach(x=>{
+ found.filter(x=>{const digits=x.cr.toUpperCase().replace(/^CR/i,"").replace(/^[-/\s]+/,"").match(/^\d+/);return digits&&Number(digits[0])>=2000}).forEach(x=>{
   const key=x.cr.toUpperCase(),suffix=key.replace(/^CR/i,"").replace(/^[-/\s]+/,"");
   const type=/^20\d{2}/.test(suffix)?"CR de compra":"CR de cabo";
   if(!unique.has(key))unique.set(key,{...x,type,items:[x.item],groups:[x.group],sources:[x.source],contexts:[x.context],fields:[x.field]});
