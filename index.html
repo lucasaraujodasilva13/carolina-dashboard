@@ -145,7 +145,7 @@ function safetyTable(group,items){
   if(isCableGroup){let n=cableNext(x),qty=val(x,"Quantity").trim(),qnum=Number(qty.replace(",", ".")),reserve=qty!==""&&Number.isFinite(qnum)?(qnum===0?"SEM RESERVA":"COM RESERVA"):"—";body='<td>'+esc(val(x,"Cable details")||"—")+'</td><td>'+esc(val(x,"AMOS code")||"—")+'</td><td>'+esc(val(x,"Location")||"—")+'</td><td>'+esc(qty||"—")+'</td><td><strong>'+reserve+'</strong></td><td>'+dueCell(val(x,"Last replacement"))+'</td><td>'+dueCell(n.date)+'</td><td>'+esc(n.type+(n.year?" · Year "+n.year:""))+'</td>'}
   else if(isLifeboatGroup){let a=val(x,"Next annual inspection"),f=val(x,"Next 5 yearly inspection");body='<td>'+(a?dueCell(a):"N/A")+'</td><td>'+(f?dueCell(f):"N/A")+'</td>';body+=cols.filter(c=>c!=="Next annual inspection"&&c!=="Next 5 yearly inspection").map(c=>{let v=val(x,c);if(c==="Rations expiry date"||c==="Water expiry"){let qty=val(x,c==="Rations expiry date"?"Rations quantity":"Water quantity");return '<td>'+dueCell(v)+(qty?'<span class="safety-quantity-inline">'+esc(qty)+'</span>':"")+'</td>'}return '<td>'+(safetyIsDeadline(c)?dueCell(v):esc(v||"—"))+'</td>'}).join("")}
   else body=cols.map(c=>{let v=val(x,c);return '<td>'+(safetyIsDeadline(c)?dueCell(v):esc(v||"—"))+'</td>'}).join("");
-  return '<tr>'+name+status+body+'<td><button type="button" class="safety-edit" data-edit="'+safetyRecords.indexOf(x)+'" title="Editar registro">✎</button></td></tr>'
+  return '<tr>'+name+(isCableGroup?"":status)+body+'<td><button type="button" class="safety-edit" data-edit="'+safetyRecords.indexOf(x)+'" title="Editar registro">✎</button></td></tr>'
  }).join("")+'</tbody></table></div></section>'
 }
 function collectAllCriticalOrders(){
