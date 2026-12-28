@@ -489,7 +489,7 @@ load();
  showOverview();
  window.carolinaApplyRemote=()=>{load();const w=JSON.parse(localStorage.getItem("carolina-wires-v2")||"{}");if(w&&w.crane&&w.other){wireData=w;wireStock=w.stock||wireStock;wireOtherStock=w.otherStock||wireOtherStock;}try{wireRules={...wireRules,...JSON.parse(localStorage.getItem("carolina-wire-rules-v1")||"{}")}}catch(e){}DUE_RED_DAYS=Math.max(0,Number(wireRules.recordRed??2));DUE_YELLOW_DAYS=Math.max(DUE_RED_DAYS,Number(wireRules.recordYellow??4));wireDraw();};
  // Corrige os botões de edição/salvamento do estoque de cabos reserva.
- $("wireRows").addEventListener("click",e=>{
+ $("wireRows").addEventListener("click",async e=>{
   const edit=e.target.closest("[data-stock-edit]");
   if(edit){const n=Number(edit.dataset.stockEdit),x=wireStock[n];if(!x)return;x.stockEditing=true;wireDraw();return}
   const save=e.target.closest("[data-stock-save]");
