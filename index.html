@@ -753,7 +753,8 @@ window.carolinaShowHoses=function(){
  view.hidden=false;view.style.setProperty("display","block","important");view.style.setProperty("visibility","visible","important");
 }
 document.querySelectorAll("[data-hose-tab]").forEach(b=>b.addEventListener("click",()=>{hoseTab=b.dataset.hoseTab;hoseRender()}));
-document.addEventListener("click",async e=>{\n if(!(e.target instanceof Element))return;
+document.addEventListener("click",async e=>{
+ if(!(e.target instanceof Element))return;
  const spareEdit=e.target.closest("[data-hose-spare-edit]");
  if(spareEdit){const index=Number(spareEdit.dataset.hoseSpareEdit);if(hoseSpares[index])hoseSpareForm("Editar sobressalente",hoseSpares[index],index);return}
  const spareDel=e.target.closest("[data-hose-spare-delete]");
