@@ -674,9 +674,9 @@ function hoseEdit(index){
  $("hoseEditForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);hoseInstalled[index]={...hoseInstalled[index],application:String(f.get("application")).trim(),area:String(f.get("area")).trim(),size:String(f.get("size")).trim(),serial:String(f.get("serial")).trim(),expiry:String(f.get("expiry")||"")};const payload={installed:hoseInstalled,spares:hoseSpares};localStorage.setItem("carolina-hoses-v1",JSON.stringify(payload));window.carolinaHosesChanged?.(payload);$("modal").classList.remove("open");hoseRender()});
 }
 function hoseDiagramSide(area){
- const v=String(area||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase();
- if(/\\bBB\\b|BOMBORDO|PORTSIDE|\\bPORT\\b/.test(v))return "BB";
- if(/\\bBE\\b|BORESTE|STARBOARD|\\bSTBD\\b/.test(v))return "BE";
+ const v=String(area||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+ if(/\bBB\b|BOMBORDO|PORTSIDE|\\bPORT\\b/.test(v))return "BB";
+ if(/\bBE\b|BORESTE|STARBOARD|\\bSTBD\\b/.test(v))return "BE";
  return "";
 }
 function hoseDiagramRender(){
