@@ -693,7 +693,7 @@ function hoseDiagramSide(area){
 }
 function hoseDiagramRender(){
  const sideOf=x=>hoseDiagramSide(x.area)||hoseDiagramSide(x.application);
- const cleanApp=x=>String(x.application||"—").replace(/\\s*[-·|(/]*\\s*(BB|BE)\\s*[)]*\\s*$/i,"").trim()||"—";
+ const cleanApp=x=>String(x.application||"—").replace(/\s*[-·|(/]*\s*(BB|BE)\s*[)]*\s*$/i,"").trim()||"—";
  const sides={BB:hoseInstalled.filter(x=>sideOf(x)==="BB"),BE:hoseInstalled.filter(x=>sideOf(x)==="BE")};
  const draw=(items,side)=>{if(!items.length)return '<div class="hose-diagram-empty">Nenhum mangote identificado neste bordo.</div>';
   const groups=new Map();items.forEach(x=>{const app=cleanApp(x);if(!groups.has(app))groups.set(app,[]);groups.get(app).push(x)});
