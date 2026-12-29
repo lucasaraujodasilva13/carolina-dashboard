@@ -753,7 +753,7 @@ window.carolinaShowHoses=function(){
  view.hidden=false;view.style.setProperty("display","block","important");view.style.setProperty("visibility","visible","important");
 }
 document.querySelectorAll("[data-hose-tab]").forEach(b=>b.addEventListener("click",()=>{hoseTab=b.dataset.hoseTab;hoseRender()}));
-document.addEventListener("click",async e=>{
+document.addEventListener("click",async e=>{\n if(!(e.target instanceof Element))return;
  const spareEdit=e.target.closest("[data-hose-spare-edit]");
  if(spareEdit){const index=Number(spareEdit.dataset.hoseSpareEdit);if(hoseSpares[index])hoseSpareForm("Editar sobressalente",hoseSpares[index],index);return}
  const spareDel=e.target.closest("[data-hose-spare-delete]");
@@ -764,7 +764,7 @@ document.addEventListener("click",async e=>{
  const label=[item.application,item.serial].filter(Boolean).join(" · ");if(!confirm("Excluir o mangote "+label+"? Esta ação removerá o registro do inventário."))return;
  const before=hoseInstalled.slice();hoseInstalled.splice(index,1);del.disabled=true;del.textContent="Excluindo…";
  try{await window.carolinaHosesChanged({installed:hoseInstalled,spares:hoseSpares});hoseRender()}catch(err){hoseInstalled=before;hoseRender();alert("Não foi possível confirmar a exclusão no servidor. O mangote foi restaurado na tela. "+(err.message||err));console.error(err)}
-});
+},true);
 $("hoseSearch").addEventListener("input",hoseRender);$("hoseAdd").addEventListener("click",()=>hoseTab==="installed"?hoseAdd():hoseSpareAdd());
 $("hoseExport").addEventListener("click",()=>{const rows=hoseTab==="installed"?hoseInstalled.map(x=>[x.area,x.size,x.serial,x.application,x.expiry]):hoseSpares.map(x=>[x.location,x.make,x.size,x.use,x.serial,x.spec,x.notes]);const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=hoseTab==="installed"?"mangotes-em-operacao.csv":"mangotes-sobressalentes.csv";a.click();URL.revokeObjectURL(url)});
 
