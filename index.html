@@ -432,7 +432,7 @@ const setViewOriginal=setView;setView=function(v){if(v==="wires"){currentView="w
  const cabos=document.querySelector('.navbtn[data-view="wires"]');
  if(!cabos) return;
  cabos.onclick=function(ev){
-  ev.preventDefault();$("safetyView").hidden=true;$("criticalOrdersView").hidden=true;$("aiView").hidden=true;$("aiView").style.display="none";
+  ev.preventDefault();["safetyView","criticalOrdersView","hosesView"].forEach(id=>{const x=$(id);x.hidden=true;x.style.setProperty("display","none","important")});$("aiView").hidden=true;$("aiView").style.display="none";
   currentView="wires";
   document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b===cabos));
   $("stats").hidden=true; $("stats").style.display="none";
@@ -460,8 +460,8 @@ load();
 /* Three direct entry buttons in Overview */
 (function(){
  const stats=$("stats"), overview=document.querySelector('.navbtn[data-view="overview"]');
- function showOverview(){$("hosesView").hidden=true;
-  $("safetyView").hidden=true;$("criticalOrdersView").hidden=true;$("aiView").hidden=true;$("aiView").style.display="none";$("wiresView").hidden=true;$("wiresView").style.display="none";$("wireSubnav").hidden=true;$("wireSubnav").style.display="none";
+ function showOverview(){$("hosesView").hidden=true;$("hosesView").style.removeProperty("display");$("hosesView").style.removeProperty("visibility");
+  $("safetyView").hidden=true;$("safetyView").style.display="none";$("criticalOrdersView").hidden=true;$("criticalOrdersView").style.display="none";$("aiView").hidden=true;$("aiView").style.display="none";$("wiresView").hidden=true;$("wiresView").style.display="none";$("wireSubnav").hidden=true;$("wireSubnav").style.display="none";
   currentView="overview";
   document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b===overview));
   $("wiresView").hidden=true; $("wiresView").style.display="none";
