@@ -675,8 +675,8 @@ function hoseEdit(index){
 }
 function hoseDiagramSide(area){
  const v=String(area||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
- if(/\bBB\b|BOMBORDO|PORTSIDE|\\bPORT\\b/.test(v))return "BB";
- if(/\bBE\b|BORESTE|STARBOARD|\\bSTBD\\b/.test(v))return "BE";
+ if(/\bBB\b|BOMBORDO|PORTSIDE|\bPORT\b/.test(v))return "BB";
+ if(/\bBE\b|BORESTE|STARBOARD|\bSTBD\b/.test(v))return "BE";
  return "";
 }
 function hoseDiagramRender(){
