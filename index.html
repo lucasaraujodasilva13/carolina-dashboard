@@ -732,5 +732,6 @@ $("hoseExport").addEventListener("click",()=>{const rows=hoseTab==="installed"?h
  document.addEventListener("click",function(e){const b=e.target instanceof Element?e.target.closest('.navbtn[data-view="hoses"]'):null;if(!b)return;e.preventDefault();e.stopPropagation();if(typeof window.carolinaShowHoses==="function")window.carolinaShowHoses();},true);
  window.dispatchEvent(new Event("carolina:hoses-ready"));
  window.carolinaSyncReady();
+try{const hoseCache=JSON.parse(localStorage.getItem("carolina-hoses-v1")||"null");if(hoseCache&&Array.isArray(hoseCache.installed))localStorage.setItem("carolina-hoses-v1",JSON.stringify(hoseCache))}catch(e){console.warn("Não foi possível sincronizar o cache dos mangotes",e)}
 window.carolinaHosesChanged=payload=>{localStorage.setItem("carolina-hoses-v1",JSON.stringify(payload))};
 })();</script></body></html>
