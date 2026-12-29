@@ -680,12 +680,14 @@ function hoseDiagramSide(area){
  return "";
 }
 function hoseDiagramRender(){
- const sides={BB:hoseInstalled.filter(x=>hoseDiagramSide(x.area)==="BB"),BE:hoseInstalled.filter(x=>hoseDiagramSide(x.area)==="BE")};
+ const sideOf=x=>hoseDiagramSide(x.area)||hoseDiagramSide(x.application);
+ const cleanApp=x=>String(x.application||"—").replace(/\\s*[-·|(/]*\\s*(BB|BE)\\s*[)]*\\s*$/i,"").trim()||"—";
+ const sides={BB:hoseInstalled.filter(x=>sideOf(x)==="BB"),BE:hoseInstalled.filter(x=>sideOf(x)==="BE")};
  const draw=(items)=>{if(!items.length)return '<div class="hose-diagram-empty">Nenhum mangote identificado neste bordo.</div>';
-  const groups=new Map();items.forEach(x=>{const app=String(x.application||"—").trim()||"—";if(!groups.has(app))groups.set(app,[]);groups.get(app).push(x)});
+  const groups=new Map();items.forEach(x=>{const app=cleanApp(x);if(!groups.has(app))groups.set(app,[]);groups.get(app).push(x)});
   return [...groups.entries()].map(([app,list])=>'<div class="hose-app-group"><div class="hose-app-title">'+hoseEscape(app)+'</div>'+list.map((x,i)=>(i?'<div class="hose-breakaway"><span class="hose-breakaway-icon">⇄</span> BREAKAWAY</div>':'')+'<div class="hose-diagram-item"><b>'+hoseEscape(x.size||"Dimensão não informada")+'</b><small>'+hoseEscape(x.serial||"Serial não informado")+' · '+hoseEscape(x.area||"Local não informado")+'</small></div>').join("")+'</div>').join("")};
  $("hoseDiagramBB").innerHTML=draw(sides.BB);$("hoseDiagramBE").innerHTML=draw(sides.BE);
- const unidentified=hoseInstalled.filter(x=>!hoseDiagramSide(x.area));
+ const unidentified=hoseInstalled.filter(x=>!sideOf(x));
  let note=$("hoseDiagramUnidentified");
  if(!note){note=document.createElement("div");note.id="hoseDiagramUnidentified";note.className="hose-orientation-note";$("hoseOrientation").appendChild(note)}
  note.hidden=!unidentified.length;
