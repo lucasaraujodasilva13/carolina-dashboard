@@ -686,6 +686,20 @@ function hoseForm(title,x,index){
  $("hoseEditCancel").addEventListener("click",()=>$("modal").classList.remove("open"));
  $("hoseEditForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Salvando…";const f=new FormData(form);const application=String(f.get("application")).trim();const side=String(f.get("side"));const next={...x,application:application.replace(/\\s*(BB|BE)\\s*$/i,"").trim(),area:String(f.get("area")).trim().replace(/\\s*(BB|BE)\\s*$/i,"").trim()+" "+side,size:String(f.get("size")).trim(),serial:String(f.get("serial")).trim(),expiry:String(f.get("expiry")||"")};try{await hoseSave(next,index)}catch(err){alert("Não foi possível salvar no servidor. O registro foi mantido sem confirmar a alteração.\\n\\n"+(err.message||err));btn.disabled=false;btn.textContent="Salvar mangote"}});
 }
+async function hoseSpareSave(next,index){
+ const before=hoseSpares.slice();
+ if(index===null)hoseSpares.push(next);else hoseSpares[index]=next;
+ try{await window.carolinaHosesChanged({installed:hoseInstalled,spares:hoseSpares});$("modal").classList.remove("open");hoseRender();$("hoseKpis").querySelectorAll(".hose-kpi strong")[1].textContent=hoseSpares.length;return true}
+ catch(err){hoseSpares=before;hoseRender();throw err}
+}
+function hoseSpareForm(title,x,index){
+ $("mt").textContent=title;
+ $("mb").innerHTML='<form id="hoseSpareForm" class="hose-form"><label>Localização<input name="location" value="'+hoseEscape(x.location)+'" placeholder="Ex.: Bombordo · Avenu Brasil"></label><label>Fabricante<input name="make" value="'+hoseEscape(x.make)+'"></label><label>Diâmetro<input name="size" value="'+hoseEscape(x.size)+'" placeholder="Ex.: 4 inch"></label><label>Tipo / Uso<input name="use" value="'+hoseEscape(x.use)+'"></label><label>Serial Number<input name="serial" value="'+hoseEscape(x.serial)+'"></label><label>Spec<input name="spec" value="'+hoseEscape(x.spec)+'"></label><label style="grid-column:1/-1">Observações<textarea name="notes" rows="3">'+hoseEscape(x.notes)+'</textarea></label><div class="hose-form-actions"><button type="button" class="out" id="hoseSpareCancel">Cancelar</button><button type="submit" class="primary">Salvar sobressalente</button></div></form>';
+ $("modal").classList.add("open");
+ $("hoseSpareCancel").addEventListener("click",()=>$("modal").classList.remove("open"));
+ $("hoseSpareForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Salvando…";const f=new FormData(form),next={...x,location:String(f.get("location")||"").trim(),make:String(f.get("make")||"").trim(),size:String(f.get("size")||"").trim(),use:String(f.get("use")||"").trim(),serial:String(f.get("serial")||"").trim(),spec:String(f.get("spec")||"").trim(),notes:String(f.get("notes")||"").trim()};try{await hoseSpareSave(next,index)}catch(err){alert("Não foi possível salvar o sobressalente no servidor. O registro foi mantido sem confirmar a alteração.\\n\\n"+(err.message||err));btn.disabled=false;btn.textContent="Salvar sobressalente"}});
+}
+function hoseSpareAdd(){hoseSpareForm("Adicionar sobressalente",{location:"",make:"",size:"",use:"",serial:"",spec:"",notes:""},null)}
 function hoseDiagramSide(area){
  const v=String(area||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
  if(/\bBB\b|BOMBORDO|PORTSIDE|\bPORT\b/.test(v))return "BB";
@@ -709,13 +723,14 @@ function hoseRender(){
  const installed=hoseTab==="installed";
  $("hoseSpareWarning").hidden=installed;
  $("hoseOrientation").hidden=!installed;
- $("hoseAdd").hidden=!installed;
+ $("hoseAdd").hidden=false;
+ $("hoseAdd").textContent=installed?"＋ Adicionar Mangote":"＋ Adicionar Sobressalente";
  $("hoseTable").hidden=installed;
  if(installed){hoseDiagramRender();$("hoseTable").innerHTML=""}
  document.querySelectorAll("[data-hose-tab]").forEach(b=>b.classList.toggle("active",b.dataset.hoseTab===hoseTab));
  if(!installed){
-  const rows=hoseSpares.filter(x=>Object.values(x).join(" ").toLowerCase().includes(search));
-  $("hoseTable").innerHTML='<table class="hose-table"><thead><tr><th>LOCALIZAÇÃO</th><th>FABRICANTE</th><th>DIÂMETRO</th><th>TIPO / USO</th><th>SERIAL NUMBER</th><th>SPEC / OBSERVAÇÕES</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+hoseEscape(x.location)+'</td><td>'+hoseEscape(x.make)+'</td><td>'+hoseEscape(x.size)+'</td><td>'+hoseEscape(x.use)+'</td><td><b>'+hoseEscape(x.serial||"—")+'</b></td><td>'+hoseEscape([x.spec,x.notes].filter(Boolean).join(" · ")||"—")+'</td></tr>').join("")+'</tbody></table>';
+  const rows=hoseSpares.map((x,index)=>({...x,_index:index})).filter(x=>Object.entries(x).some(([k,v])=>k!=="_index"&&String(v??"").toLowerCase().includes(search)));
+  $("hoseTable").innerHTML='<table class="hose-table"><thead><tr><th>LOCALIZAÇÃO</th><th>FABRICANTE</th><th>DIÂMETRO</th><th>TIPO / USO</th><th>SERIAL NUMBER</th><th>SPEC / OBSERVAÇÕES</th><th>AÇÕES</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+hoseEscape(x.location)+'</td><td>'+hoseEscape(x.make)+'</td><td>'+hoseEscape(x.size)+'</td><td>'+hoseEscape(x.use)+'</td><td><b>'+hoseEscape(x.serial||"—")+'</b></td><td>'+hoseEscape([x.spec,x.notes].filter(Boolean).join(" · ")||"—")+'</td><td><button type="button" class="out hose-edit" data-hose-spare-edit="'+x._index+'">✎ Editar</button> <button type="button" class="out hose-delete" data-hose-spare-delete="'+x._index+'">Excluir</button></td></tr>').join("")+'</tbody></table>';
   if(!$("hoseTable").querySelector("tbody tr"))$("hoseTable").innerHTML='<div class="hose-empty">Nenhum mangote encontrado para essa busca.</div>';
  }
 }
@@ -736,8 +751,19 @@ window.carolinaShowHoses=function(){
  view.hidden=false;view.style.setProperty("display","block","important");view.style.setProperty("visibility","visible","important");
 }
 document.querySelectorAll("[data-hose-tab]").forEach(b=>b.addEventListener("click",()=>{hoseTab=b.dataset.hoseTab;hoseRender()}));
-document.addEventListener("click",async e=>{const edit=e.target.closest("[data-hose-edit]");if(edit){hoseEdit(Number(edit.dataset.hoseEdit));return}const del=e.target.closest("[data-hose-delete]");if(!del)return;const index=Number(del.dataset.hoseDelete),item=hoseInstalled[index];if(!item)return;const label=[item.application,item.serial].filter(Boolean).join(" · ");if(!confirm("Excluir o mangote "+label+"? Esta ação removerá o registro do inventário."))return;const before=hoseInstalled.slice();hoseInstalled.splice(index,1);del.disabled=true;del.textContent="Excluindo…";try{await window.carolinaHosesChanged({installed:hoseInstalled,spares:hoseSpares});hoseRender()}catch(err){hoseInstalled=before;hoseRender();alert("Não foi possível confirmar a exclusão no servidor. O mangote foi restaurado na tela. "+(err.message||err));console.error(err)}});
-$("hoseSearch").addEventListener("input",hoseRender);$("hoseAdd").addEventListener("click",hoseAdd);
+document.addEventListener("click",async e=>{
+ const spareEdit=e.target.closest("[data-hose-spare-edit]");
+ if(spareEdit){const index=Number(spareEdit.dataset.hoseSpareEdit);if(hoseSpares[index])hoseSpareForm("Editar sobressalente",hoseSpares[index],index);return}
+ const spareDel=e.target.closest("[data-hose-spare-delete]");
+ if(spareDel){const index=Number(spareDel.dataset.hoseSpareDelete),item=hoseSpares[index];if(!item)return;const label=[item.use,item.serial].filter(Boolean).join(" · ");if(!confirm("Excluir o sobressalente "+label+"? Esta ação removerá o registro do inventário."))return;const before=hoseSpares.slice();hoseSpares.splice(index,1);spareDel.disabled=true;spareDel.textContent="Excluindo…";try{await window.carolinaHosesChanged({installed:hoseInstalled,spares:hoseSpares});hoseRender();$("hoseKpis").querySelectorAll(".hose-kpi strong")[1].textContent=hoseSpares.length}catch(err){hoseSpares=before;hoseRender();alert("Não foi possível confirmar a exclusão no servidor. O sobressalente foi restaurado. "+(err.message||err));console.error(err)}return}
+ const edit=e.target.closest("[data-hose-edit]");if(edit){hoseEdit(Number(edit.dataset.hoseEdit));return}
+ const del=e.target.closest("[data-hose-delete]");if(!del)return;
+ const index=Number(del.dataset.hoseDelete),item=hoseInstalled[index];if(!item)return;
+ const label=[item.application,item.serial].filter(Boolean).join(" · ");if(!confirm("Excluir o mangote "+label+"? Esta ação removerá o registro do inventário."))return;
+ const before=hoseInstalled.slice();hoseInstalled.splice(index,1);del.disabled=true;del.textContent="Excluindo…";
+ try{await window.carolinaHosesChanged({installed:hoseInstalled,spares:hoseSpares});hoseRender()}catch(err){hoseInstalled=before;hoseRender();alert("Não foi possível confirmar a exclusão no servidor. O mangote foi restaurado na tela. "+(err.message||err));console.error(err)}
+});
+$("hoseSearch").addEventListener("input",hoseRender);$("hoseAdd").addEventListener("click",()=>hoseTab==="installed"?hoseAdd():hoseSpareAdd());
 $("hoseExport").addEventListener("click",()=>{const rows=hoseTab==="installed"?hoseInstalled.map(x=>[x.area,x.size,x.serial,x.application,x.expiry]):hoseSpares.map(x=>[x.location,x.make,x.size,x.use,x.serial,x.spec,x.notes]);const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=hoseTab==="installed"?"mangotes-em-operacao.csv":"mangotes-sobressalentes.csv";a.click();URL.revokeObjectURL(url)});
 
  // Reliable Mangotes entry: capture the click before legacy navigation handlers.
